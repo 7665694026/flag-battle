@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Flag Battle</title>
+<style>
+body{background:black;color:white;text-align:center;font-family:sans-serif}
+canvas{background:#111;margin-top:20px}
+</style>
+</head>
+<body>
+<h2>Flag Battle Live</h2>
+<canvas id="c" width="900" height="500"></canvas>
+<script>
+const canvas=document.getElementById("c");
+const ctx=canvas.getContext("2d");
+let balls=[];
+
+function create(){
+balls=[];
+for(let i=0;i<20;i++){
+balls.push({
+x:Math.random()*900,
+y:Math.random()*500,
+vx:(Math.random()-0.5)*4,
+vy:(Math.random()-0.5)*4,
+r:15
+});
+}
+}
+
+function update(){
+for(let b of balls){
+b.x+=b.vx;
+b.y+=b.vy;
+if(b.x<0||b.x>900)b.vx*=-1;
+if(b.y<0||b.y>500)b.vy*=-1;
+}
+
+for(let i=0;i<balls.length;i++){
+for(let j=i+1;j<balls.length;j++){
+let dx=balls[i].x-balls[j].x;
+let dy=balls[i].y-balls[j].y;
+let d=Math.sqrt(dx*dx+dy*dy);
+if(d<30){
+balls.splice(j,1);
+}
+}
+}
+
+if(balls.length<=1){
+setTimeout(create,2000);
+}
+}
+
+function draw(){
+ctx.clearRect(0,0,900,500);
+for(let b of balls){
+ctx.beginPath();
+ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+ctx.fillStyle="cyan";
+ctx.fill();
+}
+}
+
+function loop(){
+update();
+draw();
+requestAnimationFrame(loop);
+}
+
+create();
+loop();
+</script>
+</body>
+</html>
